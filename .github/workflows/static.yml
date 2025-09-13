@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HistoryQuiz V1 - Jeu de Dates Historiques</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .game-header {
+            margin-bottom: 30px;
+        }
+
+        .game-title {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .game-subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .mode-selection {
+            margin-bottom: 30px;
+        }
+
+        .mode-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            margin: 8px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            min-width: 200px;
+        }
+
+        .mode-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .mode-button.secondary {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+
+        .mode-button.danger {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .stat-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .timer-container {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+            transition: width 0.1s linear;
+        }
+
+        .timer-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .question-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .answer-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .answer-input {
+            font-size: 1.3em;
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            width: 200px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .submit-button:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .submit-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .timeout {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .game-over {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .final-score {
+            font-size: 2.2em;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .restart-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .leaderboard {
+            margin-top: 25px;
+            text-align: left;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .leaderboard h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .leaderboard-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-button.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .leaderboard-entry:last-child {
+            border-bottom: none;
+        }
+
+        .entry-rank {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .entry-mode {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .game-title {
+                font-size: 2em;
+            }
+
+            .mode-button {
+                min-width: 150px;
+                font-size: 0.9em;
+            }
+
+            .game-stats {
+                flex-direction: column;
+            }
+
+            .answer-container {
+                flex-direction: column;
+            }
+
+            .answer-input {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Bouton de retour -->
+        <button id="backButton" class="back-button hidden" onclick="goBack()">← Retour</button>
+
+        <div class="game-header">
+            <h1 class="game-title">HistoryQuiz V1</h1>
+            <p class="game-subtitle">Testez vos connaissances sur les dates historiques</p>
+        </div>
+
+        <!-- Menu principal -->
+        <div id="mainMenu" class="mode-selection">
+            <h3>Choisissez votre mode de jeu :</h3>
+            <button class="mode-button" onclick="startGame('facile')">Mode Facile<br><small>20 questions faciles uniquement</small></button>
+            <button class="mode-button" onclick="startGame('moyen')">Mode Moyen<br><small>20 questions moyennes uniquement</small></button>
+            <button class="mode-button" onclick="startGame('difficile')">Mode Difficile<br><small>20 questions difficiles uniquement</small></button>
+            <button class="mode-button secondary" onclick="startGame('global')">Mode Global<br><small>20 questions - Mix de difficultés</small></button>
+            <button class="mode-button danger" onclick="startGame('survie')">Mode Survie<br><small>Jusqu'à 100 points d'écart</small></button>
+            <button class="mode-button" onclick="showLeaderboard()" style="background: linear-gradient(45deg, #6f42c1, #e83e8c);">🏆 Palmarès<br><small>Consulter les scores</small></button>
+        </div>
+
+        <!-- Interface de jeu -->
+        <div id="gameInterface" class="hidden">
+            <div class="progress-bar">
+                <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="timer-container" id="timerContainer">
+                <div class="timer-bar">
+                    <div id="timerFill" class="timer-fill" style="width: 100%"></div>
+                </div>
+                <div id="timerText" class="timer-text">Temps restant: 10s</div>
+            </div>
+
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div id="currentQuestion" class="stat-value">1</div>
+                    <div class="stat-label">Question</div>
+                </div>
+                <div class="stat-item">
+                    <div id="currentScore" class="stat-value">0</div>
+                    <div class="stat-label">Score</div>
+                </div>
+                <div class="stat-item">
+                    <div id="gameMode" class="stat-value">-</div>
+                    <div class="stat-label">Mode</div>
+                </div>
+                <div class="stat-item" id="survieLimit" style="display: none;">
+                    <div class="stat-value">100</div>
+                    <div class="stat-label">Limite</div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-info">
+                    <span id="questionCategory">Catégorie</span> • 
+                    <span id="questionDifficulty">Difficulté</span>
+                </div>
+                <div id="questionText" class="question-text">Question apparaîtra ici</div>
+                <div class="answer-container">
+                    <input type="number" id="answerInput" class="answer-input" placeholder="Année" min="-3000" max="2025">
+                    <button id="submitButton" class="submit-button" onclick="submitAnswer()">Valider</button>
+                </div>
+                <div id="resultMessage" class="result-message hidden"></div>
+            </div>
+        </div>
+
+        <!-- Palmarès -->
+        <div id="leaderboardScreen" class="hidden">
+            <h2 style="margin-bottom: 20px;">🏆 Palmarès</h2>
+            <div class="leaderboard-controls">
+                <button class="filter-button active" onclick="filterLeaderboard('tous')">Tous</button>
+                <button class="filter-button" onclick="filterLeaderboard('facile')">Facile</button>
+                <button class="filter-button" onclick="filterLeaderboard('moyen')">Moyen</button>
+                <button class="filter-button" onclick="filterLeaderboard('difficile')">Difficile</button>
+                <button class="filter-button" onclick="filterLeaderboard('global')">Global</button>
+                <button class="filter-button" onclick="filterLeaderboard('survie')">Survie</button>
+            </div>
+            <div id="leaderboardList" class="leaderboard">
+                <p style="text-align: center; color: #666; font-style: italic;">Aucun score enregistré</p>
+            </div>
+            <button class="restart-button" onclick="goToMainMenu()">Retour au menu</button>
+        </div>
+
+        <!-- Écran de fin de jeu -->
+        <div id="gameOver" class="game-over hidden">
+            <h2>🎉 Partie terminée !</h2>
+            <div id="finalScore" class="final-score">Score: 0 points</div>
+            <div id="gameOverMessage"></div>
+            <button class="restart-button" onclick="restartGame()">Nouvelle partie</button>
+            <button class="restart-button" onclick="goToMainMenu()">Menu principal</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales du jeu
+        let currentGameMode = '';
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let currentQuestions = [];
+        let usedQuestions = new Set();
+        let maxQuestions = 20;
+        let gameEnded = false;
+        let sessionScores = JSON.parse(localStorage.getItem('historyQuizScores') || '[]');
+        let gameTimer = null;
+        let timeLeft = 10;
+        let currentScreenStack = [];
+
+        // Navigation
+        function showScreen(screenId) {
+            // Cacher tous les écrans
+            document.querySelectorAll('#mainMenu, #gameInterface, #leaderboardScreen, #gameOver').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            // Afficher l'écran demandé
+            document.getElementById(screenId).classList.remove('hidden');
+
+            // Gérer le bouton de retour
+            const backButton = document.getElementById('backButton');
+            if (screenId === 'mainMenu') {
+                backButton.classList.add('hidden');
+                currentScreenStack = [];
+            } else {
+                backButton.classList.remove('hidden');
+            }
+        }
+
+        function goBack() {
+            if (gameTimer) clearInterval(gameTimer);
+            if (currentScreenStack.length > 0) {
+                const previousScreen = currentScreenStack.pop();
+                showScreen(previousScreen);
+            } else {
+                goToMainMenu();
+            }
+        }
+
+        function goToMainMenu() {
+            if (gameTimer) clearInterval(gameTimer);
+            showScreen('mainMenu');
+        }
+
+        // Timer fonctions
+        function startTimer() {
+            timeLeft = 10;
+            updateTimerDisplay();
+            document.getElementById('timerContainer').style.display = 'block';
+
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(gameTimer);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerFill = document.getElementById('timerFill');
+            const timerText = document.getElementById('timerText');
+
+            const percentage = (timeLeft / 10) * 100;
+            timerFill.style.width = percentage + '%';
+            timerText.textContent = `Temps restant: ${timeLeft}s`;
+
+            // Changer la couleur selon le temps restant
+            if (timeLeft <= 3) {
+                timerFill.style.background = '#dc3545';
+            } else if (timeLeft <= 6) {
+                timerFill.style.background = '#ffc107';
+            } else {
+                timerFill.style.background = '#28a745';
+            }
+        }
+
+        function handleTimeout() {
+            currentScore += 300;
+
+            const resultDiv = document.getElementById('resultMessage');
+            const correctAnswer = currentQuestions[currentQuestionIndex].answer;
+            resultDiv.textContent = `⏰ Temps écoulé ! La bonne réponse était ${correctAnswer}. (+300 points)`;
+            resultDiv.className = 'result-message timeout';
+            resultDiv.classList.remove('hidden');
+
+            document.getElementById('submitButton').disabled = true;
+            document.getElementById('answerInput').disabled = true;
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 3000);
+        }
+
+        function stopTimer() {
+            if (gameTimer) {
+                clearInterval(gameTimer);
+                gameTimer = null;
+            }
+            document.getElementById('timerContainer').style.display = 'none';
+        }
+
+        // Fonctions de jeu
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame(mode) {
+            currentScreenStack.push('mainMenu');
+            currentGameMode = mode;
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            gameEnded = false;
+            usedQuestions.clear();
+
+            // Filtrer les questions selon le mode
+            let availableQuestions = [];
+            if (mode === 'facile') {
+                availableQuestions = questionsDatabase.filter(q => q.difficulty === 'facile');
+                maxQuestions = 20;
+                document.getElementById('gameMode').textContent = 'Facile';
+            } else if (mode === 'moyen') {
+                availableQuestions = questionsDatabase.filter(q => q.difficulty === 'moyen');
+                maxQuestions = 20;
+                document.getElementById('gameMode').textContent = 'Moyen';
+            } else if (mode === 'difficile') {
+                availableQuestions = questionsDatabase.filter(q => q.difficulty === 'difficile');
+                maxQuestions = 20;
+                document.getElementById('gameMode').textContent = 'Difficile';
+            } else if (mode === 'global') {
+                availableQuestions = [...questionsDatabase];
+                maxQuestions = 20;
+                document.getElementById('gameMode').textContent = 'Global';
+            } else if (mode === 'survie') {
+                availableQuestions = [...questionsDatabase];
+                maxQuestions = Infinity;
+                document.getElementById('gameMode').textContent = 'Survie';
+                document.getElementById('survieLimit').style.display = 'block';
+            }
+
+            // Vérifier qu'on a assez de questions
+            if (availableQuestions.length < maxQuestions && maxQuestions !== Infinity) {
+                alert(`Pas assez de questions disponibles pour ce mode (${availableQuestions.length} disponibles)`);
+                return;
+            }
+
+            currentQuestions = shuffleArray(availableQuestions);
+
+            showScreen('gameInterface');
+            loadNextQuestion();
+        }
+
+        function loadNextQuestion() {
+            if (gameEnded) return;
+
+            // Vérifier les conditions d'arrêt
+            if (currentGameMode !== 'survie' && currentQuestionIndex >= maxQuestions) {
+                endGame('Félicitations ! Vous avez terminé toutes les questions !');
+                return;
+            }
+
+            if (currentGameMode === 'survie' && currentScore >= 100) {
+                endGame('Game Over ! Vous avez dépassé la limite de 100 points.');
+                return;
+            }
+
+            // Si on a utilisé toutes les questions disponibles, remélanger
+            if (currentQuestionIndex >= currentQuestions.length) {
+                currentQuestions = shuffleArray(currentQuestions);
+                currentQuestionIndex = 0;
+                usedQuestions.clear();
+            }
+
+            // Trouver une question non utilisée
+            let questionIndex = currentQuestionIndex;
+            while (usedQuestions.has(currentQuestions[questionIndex].question) && usedQuestions.size < currentQuestions.length) {
+                questionIndex = (questionIndex + 1) % currentQuestions.length;
+            }
+
+            const question = currentQuestions[questionIndex];
+            usedQuestions.add(question.question);
+
+            // Afficher la question
+            document.getElementById('questionText').textContent = question.question + " ?";
+            document.getElementById('questionCategory').textContent = question.category;
+            document.getElementById('questionDifficulty').textContent = question.difficulty;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').disabled = false;
+            document.getElementById('submitButton').disabled = false;
+            document.getElementById('resultMessage').classList.add('hidden');
+            document.getElementById('answerInput').focus();
+
+            // Mettre à jour les stats
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('currentScore').textContent = currentScore;
+
+            // Progress bar
+            if (currentGameMode !== 'survie') {
+                const progress = (currentQuestionIndex / maxQuestions) * 100;
+                document.getElementById('progressBar').style.width = progress + '%';
+            } else {
+                const progress = Math.min((currentScore / 100) * 100, 100);
+                document.getElementById('progressBar').style.width = progress + '%';
+            }
+
+            // Démarrer le timer
+            startTimer();
+        }
+
+        function submitAnswer() {
+            if (gameEnded) return;
+
+            stopTimer();
+
+            const userAnswer = parseInt(document.getElementById('answerInput').value);
+            const correctAnswer = currentQuestions[Math.floor(currentQuestionIndex % currentQuestions.length)].answer;
+
+            if (isNaN(userAnswer)) {
+                alert('Veuillez entrer une année valide');
+                startTimer(); // Redémarrer le timer
+                return;
+            }
+
+            const difference = Math.abs(userAnswer - correctAnswer);
+            let points = 0;
+            let message = '';
+            let isCorrect = false;
+
+            if (difference === 0) {
+                points = -5;
+                message = `🎉 Parfait ! Réponse exacte ! (-5 points bonus)`;
+                isCorrect = true;
+            } else {
+                points = difference;
+                message = `❌ Incorrect. La bonne réponse était ${correctAnswer}. Écart: ${difference} années (+${points} points)`;
+            }
+
+            currentScore += points;
+
+            // Afficher le résultat
+            const resultDiv = document.getElementById('resultMessage');
+            resultDiv.textContent = message;
+            resultDiv.className = `result-message ${isCorrect ? 'correct' : 'incorrect'}`;
+            resultDiv.classList.remove('hidden');
+
+            document.getElementById('submitButton').disabled = true;
+            document.getElementById('answerInput').disabled = true;
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 2500);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadNextQuestion();
+        }
+
+        function endGame(message) {
+            gameEnded = true;
+            stopTimer();
+
+            // Enregistrer le score
+            const scoreEntry = {
+                mode: currentGameMode,
+                score: currentScore,
+                questions: currentQuestionIndex,
+                date: new Date().toLocaleDateString('fr-FR'),
+                timestamp: Date.now()
+            };
+
+            sessionScores.push(scoreEntry);
+            sessionScores.sort((a, b) => a.score - b.score);
+            sessionScores = sessionScores.slice(0, 50); // Garder les 50 meilleurs
+            localStorage.setItem('historyQuizScores', JSON.stringify(sessionScores));
+
+            // Afficher l'écran de fin
+            showScreen('gameOver');
+
+            document.getElementById('finalScore').textContent = `Score final: ${currentScore} points`;
+            document.getElementById('gameOverMessage').textContent = message;
+
+            // Ajouter des encouragements selon le score
+            let encouragement = '';
+            if (currentGameMode !== 'survie') {
+                if (currentScore <= 20) encouragement = 'Excellent ! Vous êtes un expert en histoire !';
+                else if (currentScore <= 50) encouragement = 'Très bien ! Belles connaissances historiques !';
+                else if (currentScore <= 100) encouragement = 'Pas mal ! Continuez à vous améliorer !';
+                else encouragement = 'Il y a de la place pour progresser !';
+            } else {
+                if (currentQuestionIndex >= 20) encouragement = 'Impressionnant ! Plus de 20 questions en survie !';
+                else if (currentQuestionIndex >= 10) encouragement = 'Bien joué ! Bon score en mode survie !';
+                else encouragement = 'Continuez à vous entraîner !';
+            }
+
+            document.getElementById('gameOverMessage').innerHTML = message + '<br><br>' + encouragement;
+        }
+
+        function restartGame() {
+            startGame(currentGameMode);
+        }
+
+        // Palmarès
+        function showLeaderboard() {
+            currentScreenStack.push('mainMenu');
+            showScreen('leaderboardScreen');
+            displayLeaderboard();
+        }
+
+        function displayLeaderboard(filter = 'tous') {
+            const leaderboardList = document.getElementById('leaderboardList');
+
+            let filteredScores = sessionScores;
+            if (filter !== 'tous') {
+                filteredScores = sessionScores.filter(score => score.mode === filter);
+            }
+
+            if (filteredScores.length === 0) {
+                leaderboardList.innerHTML = '<p style="text-align: center; color: #666; font-style: italic;">Aucun score pour ce mode</p>';
+                return;
+            }
+
+            let html = '';
+            filteredScores.slice(0, 20).forEach((score, index) => {
+                const rank = index + 1;
+                const emoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
+
+                html += `
+                    <div class="leaderboard-entry">
+                        <div>
+                            <span class="entry-rank">${emoji} #${rank}</span>
+                            <span class="entry-mode">${score.mode.toUpperCase()}</span>
+                        </div>
+                        <div>
+                            <strong>${score.score} pts</strong>
+                            <span class="entry-mode">(${score.questions} questions • ${score.date})</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            leaderboardList.innerHTML = html;
+        }
+
+        function filterLeaderboard(filter) {
+            // Mettre à jour les boutons de filtre
+            document.querySelectorAll('.filter-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Afficher les scores filtrés
+            displayLeaderboard(filter);
+        }
+
+        // Gestion des événements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Permettre la soumission avec Enter
+            document.getElementById('answerInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !document.getElementById('submitButton').disabled) {
+                    submitAnswer();
+                }
+            });
+
+            // Charger les scores existants
+            displayLeaderboard();
+        });
+
+        // Base de données de questions (302 questions)
+        const questionsDatabase = [{"question": "Fondation de Rome selon la légende", "answer": -753, "category": "Antiquité", "difficulty": "facile"}, {"question": "Mort d'Alexandre le Grand", "answer": -323, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Assassinat de Jules César", "answer": -44, "category": "Antiquité", "difficulty": "facile"}, {"question": "Chute de l'Empire romain d'Occident", "answer": 476, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Construction du Colisée de Rome (début)", "answer": 72, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Bataille d'Actium (Octave contre Antoine)", "answer": -31, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Début de l'Empire romain", "answer": -27, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Destruction de Pompéi par le Vésuve", "answer": 79, "category": "Antiquité", "difficulty": "facile"}, {"question": "Construction des Pyramides de Gizeh", "answer": -2600, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Naissance de Jésus-Christ", "answer": 0, "category": "Antiquité", "difficulty": "facile"}, {"question": "Guerre de Troie selon la tradition", "answer": -1250, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Code d'Hammurabi", "answer": -1750, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Conquête de la Gaule par César", "answer": -52, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Bataille des Thermopyles", "answer": -480, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Âge d'or d'Athènes sous Périclès", "answer": -450, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Fondation d'Alexandrie", "answer": -331, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Première guerre punique", "answer": -264, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Traversée des Alpes par Hannibal", "answer": -218, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Destruction de Carthage", "answer": -146, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Révolte de Spartacus", "answer": -73, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Incendie de Rome sous Néron", "answer": 64, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Éruption du Vésuve détruisant Pompéi", "answer": 79, "category": "Antiquité", "difficulty": "facile"}, {"question": "Construction du mur d'Hadrien", "answer": 122, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Édit de Milan (liberté religieuse)", "answer": 313, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Fondation de Constantinople", "answer": 330, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Concile de Nicée", "answer": 325, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Sac de Rome par Alaric", "answer": 410, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Bataille d'Alésia", "answer": -52, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Jeux olympiques antiques (première édition)", "answer": -776, "category": "Antiquité", "difficulty": "moyen"}, {"question": "Unification de la Chine par Qin Shi Huang", "answer": -221, "category": "Antiquité", "difficulty": "difficile"}, {"question": "Couronnement de Charlemagne", "answer": 800, "category": "Moyen Âge", "difficulty": "facile"}, {"question": "Bataille de Hastings", "answer": 1066, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Première croisade", "answer": 1096, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Grande Peste Noire en Europe", "answer": 1347, "category": "Moyen Âge", "difficulty": "facile"}, {"question": "Début de la guerre de Cent Ans", "answer": 1337, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Bataille de Poitiers (Charles Martel)", "answer": 732, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Fondation de l'Université de Paris", "answer": 1150, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Quatrième croisade et prise de Constantinople", "answer": 1204, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Magna Carta en Angleterre", "answer": 1215, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Bataille de Bouvines", "answer": 1214, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Fondation de l'Empire mongol par Gengis Khan", "answer": 1206, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Marco Polo arrive en Chine", "answer": 1275, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Schisme d'Orient", "answer": 1054, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Fondation de l'Université d'Oxford", "answer": 1167, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Croisade des enfants", "answer": 1212, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Bataille de Crécy", "answer": 1346, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Jacquerie en France", "answer": 1358, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Grand Schisme d'Occident", "answer": 1378, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Bataille d'Azincourt", "answer": 1415, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Jeanne d'Arc libère Orléans", "answer": 1429, "category": "Moyen Âge", "difficulty": "facile"}, {"question": "Prise de Grenade par les Rois Catholiques", "answer": 1492, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Couronnement d'Otton Ier", "answer": 962, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Bataille de Manzikert", "answer": 1071, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Fondation de l'ordre des Templiers", "answer": 1119, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Assassinat de Thomas Becket", "answer": 1170, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Prise de Jérusalem par Saladin", "answer": 1187, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Bataille de Las Navas de Tolosa", "answer": 1212, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Conquête de l'Angleterre par Guillaume le Conquérant", "answer": 1066, "category": "Moyen Âge", "difficulty": "facile"}, {"question": "Mort de Charlemagne", "answer": 814, "category": "Moyen Âge", "difficulty": "moyen"}, {"question": "Traité de Verdun", "answer": 843, "category": "Moyen Âge", "difficulty": "difficile"}, {"question": "Découverte de l'Amérique par Christophe Colomb", "answer": 1492, "category": "Renaissance", "difficulty": "facile"}, {"question": "Invention de l'imprimerie par Gutenberg", "answer": 1450, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Chute de Constantinople", "answer": 1453, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Début de la Réforme protestante par Luther", "answer": 1517, "category": "Renaissance", "difficulty": "facile"}, {"question": "Premier voyage de Vasco de Gama aux Indes", "answer": 1498, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Tour du monde de Magellan", "answer": 1519, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Découverte du Brésil par Cabral", "answer": 1500, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Conquête de l'Empire aztèque par Cortés", "answer": 1521, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Conquête de l'Empire inca par Pizarro", "answer": 1533, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Concile de Trente", "answer": 1545, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Bataille de Lépante", "answer": 1571, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Nuit de la Saint-Barthélemy", "answer": 1572, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Défaite de l'Invincible Armada", "answer": 1588, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Édit de Nantes", "answer": 1598, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Publication du 'De revolutionibus' de Copernic", "answer": 1543, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Fondation de la Compagnie de Jésus", "answer": 1540, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Guerre de Trente Ans (début)", "answer": 1618, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Paix de Westphalie", "answer": 1648, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Découverte de l'Australie par les Européens", "answer": 1606, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Fondation de Québec par Champlain", "answer": 1608, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Arrivée des premiers colons à Jamestown", "answer": 1607, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Procès de Galilée", "answer": 1633, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Guerre civile anglaise (début)", "answer": 1642, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Exécution de Charles Ier d'Angleterre", "answer": 1649, "category": "Renaissance", "difficulty": "moyen"}, {"question": "République de Cromwell en Angleterre", "answer": 1649, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Grand incendie de Londres", "answer": 1666, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Révolution anglaise de 1688", "answer": 1688, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Siège de Vienne par les Ottomans", "answer": 1683, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Découverte de l'Amérique du Sud par Amerigo Vespucci", "answer": 1499, "category": "Renaissance", "difficulty": "difficile"}, {"question": "Mort de Leonardo da Vinci", "answer": 1519, "category": "Renaissance", "difficulty": "moyen"}, {"question": "Règne de Louis XIV (début)", "answer": 1643, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Révolution française", "answer": 1789, "category": "XVIIe-XVIIIe", "difficulty": "facile"}, {"question": "Déclaration d'indépendance américaine", "answer": 1776, "category": "XVIIe-XVIIIe", "difficulty": "facile"}, {"question": "Début de la Révolution industrielle en Angleterre", "answer": 1760, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Guerre de Sept Ans", "answer": 1756, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Guerre de Succession d'Espagne", "answer": 1701, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Révocation de l'Édit de Nantes", "answer": 1685, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Guerre de Trente Ans (fin)", "answer": 1648, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Grande Peste de Londres", "answer": 1665, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Découverte de l'Australie par James Cook", "answer": 1770, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Boston Tea Party", "answer": 1773, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Bataille de Yorktown", "answer": 1781, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Constitution américaine", "answer": 1787, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Prise de la Bastille", "answer": 1789, "category": "XVIIe-XVIIIe", "difficulty": "facile"}, {"question": "Déclaration des Droits de l'Homme", "answer": 1789, "category": "XVIIe-XVIIIe", "difficulty": "facile"}, {"question": "Exécution de Louis XVI", "answer": 1793, "category": "XVIIe-XVIIIe", "difficulty": "facile"}, {"question": "Terreur révolutionnaire", "answer": 1793, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Coup d'État du 18 Brumaire", "answer": 1799, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Traité de Paris (fin guerre d'Indépendance)", "answer": 1783, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Première machine à vapeur de Watt", "answer": 1769, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Encyclopédie de Diderot et d'Alembert", "answer": 1751, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Traité d'Utrecht", "answer": 1713, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Grande Alliance contre Louis XIV", "answer": 1701, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Siège de Maastricht", "answer": 1673, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Paix de Nimègue", "answer": 1678, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Guerre de la Ligue d'Augsbourg", "answer": 1688, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Fondation de la Louisiane", "answer": 1718, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Guerre de Succession d'Autriche", "answer": 1740, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Traité d'Aix-la-Chapelle", "answer": 1748, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Expulsion des Jésuites de France", "answer": 1764, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Partage de la Pologne", "answer": 1772, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Révolte de Pugachev en Russie", "answer": 1773, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Guerre russo-turque", "answer": 1768, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Traité de Koutchouk-Kaïnardji", "answer": 1774, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Révolution de Brabant", "answer": 1789, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Révolution liégeoise", "answer": 1789, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Révolte des esclaves à Saint-Domingue", "answer": 1791, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Guerre de Vendée", "answer": 1793, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Campagne d'Égypte de Bonaparte", "answer": 1798, "category": "XVIIe-XVIIIe", "difficulty": "moyen"}, {"question": "Bataille des Pyramides", "answer": 1798, "category": "XVIIe-XVIIIe", "difficulty": "difficile"}, {"question": "Sacre de Napoléon", "answer": 1804, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Bataille de Waterloo", "answer": 1815, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Abolition de l'esclavage aux États-Unis", "answer": 1865, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Unification de l'Allemagne", "answer": 1871, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Ouverture du canal de Suez", "answer": 1869, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Invention du téléphone par Bell", "answer": 1876, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Ruée vers l'or en Californie", "answer": 1849, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Révolution de 1848 en France", "answer": 1848, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Congrès de Vienne", "answer": 1815, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Indépendance de la Grèce", "answer": 1830, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Révolution belge", "answer": 1830, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Guerre de Crimée", "answer": 1854, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Guerre de Sécession (début)", "answer": 1861, "category": "XIXe siècle", "difficulty": "facile"}, {"question": "Assassinat de Lincoln", "answer": 1865, "category": "XIXe siècle", "difficulty": "facile"}, {"question": "Achat de la Louisiane", "answer": 1803, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Bataille d'Austerlitz", "answer": 1805, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Bataille de Trafalgar", "answer": 1805, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Campagne de Russie", "answer": 1812, "category": "XIXe siècle", "difficulty": "facile"}, {"question": "Exil de Napoléon à Sainte-Hélène", "answer": 1815, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Révolution de Juillet", "answer": 1830, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Commune de Paris", "answer": 1871, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Guerre franco-prussienne", "answer": 1870, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Expédition d'Égypte", "answer": 1798, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Révolution industrielle (locomotive)", "answer": 1825, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Première ligne de chemin de fer", "answer": 1825, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Invention de la photographie", "answer": 1839, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Découverte de l'or en Australie", "answer": 1851, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Guerre de l'Opium", "answer": 1840, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Révolte des Taiping", "answer": 1850, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Restauration Meiji au Japon", "answer": 1868, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Ouverture du Japon par Perry", "answer": 1854, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Construction du Transsibérien", "answer": 1891, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Conférence de Berlin (Afrique)", "answer": 1884, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Bataille de Gettysburg", "answer": 1863, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Proclamation d'émancipation", "answer": 1863, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Achat de l'Alaska", "answer": 1867, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Guerre hispano-américaine", "answer": 1898, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Révolution française de 1848", "answer": 1848, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Abolition de l'esclavage en France", "answer": 1848, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Coup d'État de Louis-Napoléon Bonaparte", "answer": 1851, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Second Empire français", "answer": 1852, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Guerre d'Italie", "answer": 1859, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Unification italienne", "answer": 1861, "category": "XIXe siècle", "difficulty": "moyen"}, {"question": "Expédition du Mexique", "answer": 1862, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Invention de la dynamite", "answer": 1867, "category": "XIXe siècle", "difficulty": "difficile"}, {"question": "Début de la Première Guerre mondiale", "answer": 1914, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Révolution russe", "answer": 1917, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Krach boursier de Wall Street", "answer": 1929, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Début de la Seconde Guerre mondiale", "answer": 1939, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Bombardement de Pearl Harbor", "answer": 1941, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Débarquement de Normandie", "answer": 1944, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Fin de la Seconde Guerre mondiale", "answer": 1945, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Création de l'ONU", "answer": 1945, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Création de l'État d'Israël", "answer": 1948, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Premier homme sur la Lune", "answer": 1969, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Chute du mur de Berlin", "answer": 1989, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Guerre du Vietnam (fin)", "answer": 1975, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Révolution culturelle chinoise", "answer": 1966, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Assassinat de Kennedy", "answer": 1963, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Guerre de Corée", "answer": 1950, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Plan Marshall", "answer": 1947, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Création de l'OTAN", "answer": 1949, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Blocus de Berlin", "answer": 1948, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Crise de Cuba", "answer": 1962, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Assassinat de Martin Luther King", "answer": 1968, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Watergate", "answer": 1972, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Démission de Nixon", "answer": 1974, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Révolution iranienne", "answer": 1979, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Invasion de l'Afghanistan par l'URSS", "answer": 1979, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Accident de Tchernobyl", "answer": 1986, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Guerre du Golfe", "answer": 1991, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Dissolution de l'URSS", "answer": 1991, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Génocide rwandais", "answer": 1994, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Apartheid en Afrique du Sud (fin)", "answer": 1994, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Libération de Mandela", "answer": 1990, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Révolution hongroise", "answer": 1956, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Printemps de Prague", "answer": 1968, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Crise de Suez", "answer": 1956, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Indépendance de l'Inde", "answer": 1947, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Guerre d'Algérie (début)", "answer": 1954, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Guerre d'Indochine (fin)", "answer": 1954, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Conférence de Bandung", "answer": 1955, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Lancement de Spoutnik", "answer": 1957, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Premier vol de Gagarine", "answer": 1961, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Construction du mur de Berlin", "answer": 1961, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Crise des missiles de Cuba", "answer": 1962, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Guerre des Six Jours", "answer": 1967, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Guerre du Kippour", "answer": 1973, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Choc pétrolier", "answer": 1973, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Révolution des œillets", "answer": 1974, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Mort de Franco", "answer": 1975, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Accords de Camp David", "answer": 1978, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Invasion du Cambodge", "answer": 1970, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Guerre Iran-Irak", "answer": 1980, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Guerre des Malouines", "answer": 1982, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Massacre de Tian'anmen", "answer": 1989, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Réunification allemande", "answer": 1990, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Guerre de Bosnie", "answer": 1992, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Première transplantation cardiaque", "answer": 1967, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Découverte de la structure de l'ADN", "answer": 1953, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Premier ordinateur ENIAC", "answer": 1946, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Invention du transistor", "answer": 1947, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Découverte de la pénicilline", "answer": 1928, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Prix Nobel de la paix à Mandela", "answer": 1993, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Jeux olympiques de Berlin", "answer": 1936, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Exposition universelle de Paris", "answer": 1900, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Tremblement de terre de San Francisco", "answer": 1906, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Naufrage du Titanic", "answer": 1912, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Bataille de Verdun", "answer": 1916, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Armistice de 1918", "answer": 1918, "category": "XXe siècle", "difficulty": "facile"}, {"question": "Traité de Versailles", "answer": 1919, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Création de la SDN", "answer": 1920, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Putsch de Munich", "answer": 1923, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Hyperinflation allemande", "answer": 1923, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Première émission de télévision", "answer": 1936, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Anschluss", "answer": 1938, "category": "XXe siècle", "difficulty": "moyen"}, {"question": "Conférence de Munich", "answer": 1938, "category": "XXe siècle", "difficulty": "difficile"}, {"question": "Attentats du 11 septembre", "answer": 2001, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Élargissement de l'UE à 25 pays", "answer": 2004, "category": "XXIe siècle", "difficulty": "moyen"}, {"question": "Crise financière mondiale", "answer": 2008, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Révolutions arabes (début)", "answer": 2010, "category": "XXIe siècle", "difficulty": "moyen"}, {"question": "Brexit (référendum)", "answer": 2016, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Guerre d'Afghanistan (début)", "answer": 2001, "category": "XXIe siècle", "difficulty": "moyen"}, {"question": "Guerre d'Irak", "answer": 2003, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Tsunami en Asie du Sud-Est", "answer": 2004, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Élection d'Obama", "answer": 2008, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Mort d'Oussama ben Laden", "answer": 2011, "category": "XXIe siècle", "difficulty": "moyen"}, {"question": "Pandémie COVID-19", "answer": 2020, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Annexion de la Crimée", "answer": 2014, "category": "XXIe siècle", "difficulty": "moyen"}, {"question": "Accord de Paris sur le climat", "answer": 2015, "category": "XXIe siècle", "difficulty": "moyen"}, {"question": "Élection de Trump", "answer": 2016, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Guerre en Ukraine (début)", "answer": 2022, "category": "XXIe siècle", "difficulty": "facile"}, {"question": "Baptême de Clovis", "answer": 496, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Bataille de Poitiers (Charles Martel)", "answer": 732, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Massacre de la Saint-Barthélemy", "answer": 1572, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Édit de Nantes", "answer": 1598, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Révocation de l'Édit de Nantes", "answer": 1685, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Prise de la Bastille", "answer": 1789, "category": "Histoire de France", "difficulty": "facile"}, {"question": "Sacre de Napoléon", "answer": 1804, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Commune de Paris", "answer": 1871, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Lois de séparation de l'Église et de l'État", "answer": 1905, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Appel du 18 juin (de Gaulle)", "answer": 1940, "category": "Histoire de France", "difficulty": "facile"}, {"question": "Début de la Ve République", "answer": 1958, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Mai 68", "answer": 1968, "category": "Histoire de France", "difficulty": "facile"}, {"question": "Abolition de la peine de mort", "answer": 1981, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Bataille de Marignan", "answer": 1515, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Fronde", "answer": 1648, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Guerre de la Ligue", "answer": 1585, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Affaire Dreyfus", "answer": 1894, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Bataille de Valmy", "answer": 1792, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Concordat", "answer": 1801, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Libération de Paris", "answer": 1944, "category": "Histoire de France", "difficulty": "facile"}, {"question": "Gouvernement de Vichy", "answer": 1940, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Accords d'Évian", "answer": 1962, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Élection de Mitterrand", "answer": 1981, "category": "Histoire de France", "difficulty": "facile"}, {"question": "Cohabitation Mitterrand-Chirac", "answer": 1986, "category": "Histoire de France", "difficulty": "difficile"}, {"question": "Traité de Maastricht", "answer": 1992, "category": "Histoire de France", "difficulty": "moyen"}, {"question": "Théorie de l'évolution de Darwin", "answer": 1859, "category": "Sciences", "difficulty": "moyen"}, {"question": "Découverte de la radioactivité par les Curie", "answer": 1898, "category": "Sciences", "difficulty": "difficile"}, {"question": "Théorie de la relativité d'Einstein", "answer": 1905, "category": "Sciences", "difficulty": "moyen"}, {"question": "Découverte de la pénicilline", "answer": 1928, "category": "Sciences", "difficulty": "moyen"}, {"question": "Structure de l'ADN découverte", "answer": 1953, "category": "Sciences", "difficulty": "difficile"}, {"question": "Premier ordinateur ENIAC", "answer": 1946, "category": "Sciences", "difficulty": "difficile"}, {"question": "Création du World Wide Web", "answer": 1989, "category": "Sciences", "difficulty": "moyen"}, {"question": "Lois de Newton", "answer": 1687, "category": "Sciences", "difficulty": "moyen"}, {"question": "Découverte de l'Amérique par la science", "answer": 1492, "category": "Sciences", "difficulty": "facile"}, {"question": "Vaccination contre la rage", "answer": 1885, "category": "Sciences", "difficulty": "moyen"}, {"question": "Découverte des rayons X", "answer": 1895, "category": "Sciences", "difficulty": "difficile"}, {"question": "Premier vol des frères Wright", "answer": 1903, "category": "Sciences", "difficulty": "facile"}, {"question": "Clonage de la brebis Dolly", "answer": 1996, "category": "Sciences", "difficulty": "moyen"}, {"question": "Projet génome humain", "answer": 2003, "category": "Sciences", "difficulty": "difficile"}, {"question": "Découverte du boson de Higgs", "answer": 2012, "category": "Sciences", "difficulty": "difficile"}];
+    </script>
+</body>
+</html>
